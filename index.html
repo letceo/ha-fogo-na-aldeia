@@ -913,6 +913,27 @@ body.reduce-motion .cena-progresso {
   min-height: 100vh !important;
 }
 
+/* Tablet/desktop: o balão cabe sempre inteiro acima da text-box */
+/* Balão da segurança: maior, sempre colado ao topo e à direita (os cortes ficam fora do ecrã) */
+@media screen and (min-width: 601px) {
+  .image-overlay.seguranca:not(.seguranca-lado) {
+    top: 0 !important;
+    height: calc(var(--app-height) - var(--ca-textbox-px, 34vh)) !important;
+    --seg-zoom: 1.25;   
+    background-size: auto calc(100% * var(--seg-zoom)) !important;
+    background-position: right top !important;
+  }
+}
+
+@media screen and (min-width: 601px) {
+  .image-overlay.kit1 {
+    top: 0 !important;
+    height: calc(var(--app-height) - var(--ca-textbox-px, 34vh)) !important;
+    --kit-zoom: 0.92;  
+    background-size: auto calc(100% * var(--kit-zoom)) !important;
+    background-position: right top !important;
+  }
+}
 
 /* ==========================================================================
    [7] PÁGINA INICIAL
@@ -2230,6 +2251,7 @@ h1 {
 .fumo-casa.nv2 { --fx-rgb: 250,250,250; --fx-rgb2: 225,225,225; --fx-op: .40; --fx-rise: 42vh; }  /* passagem 8 */
 .fumo-casa.nv3 { --fx-rgb: 245,245,245; --fx-rgb2: 205,205,205; --fx-op: .52; --fx-rise: 64vh; }  /* passagem 9 (máx.) */
 .fumo-casa.nv4 { --fx-rgb: 52,49,47; --fx-rgb2: 24,22,21; --fx-op: .62; --fx-rise: 85vh; }  /* passagem 16 (muito intenso) */
+.fumo-casa.nv4b { --fx-rgb: 95,91,88; --fx-rgb2: 60,57,55; --fx-op: .5; --fx-rise: 72vh; }  /* passagem 39 (decisão): escuro, mas menos que o nv4 */
 .fumo-casa.nv5 { --fx-rgb: 150,146,142; --fx-rgb2: 112,108,104; --fx-op: .55; --fx-rise: 85vh; }  /* passagem 39 (forte, cinzento médio, não preto) */
 
 /* Pontos de encontro (19, 26, 36, 38): o fumo fica por cima dos fundos
@@ -4204,61 +4226,19 @@ html[data-init="loading"] #init-loading {
    e nos respetivos resultados. Não há JS a mexer nestas
    ========================================================================== */
 
-/* Kit: fade-in com bounce muito suave (origem no canto superior direito). */
-.thought-bubble-kit-a {
-  animation: kitBounceA 1.0s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  transform-origin: right top;
-}
-
-@keyframes kitBounceA {
-  0% {
-    opacity: 0;
-    transform: scale(0.92) translateX(8px) translateY(-6px);
-  }
-  35% {
-    opacity: 0.5;
-    transform: scale(0.97) translateX(3px) translateY(-2px);
-  }
-  60% {
-    opacity: 0.85;
-    transform: scale(1.02) translateX(-1px) translateY(1px);
-  }
-  80% {
-    opacity: 1;
-    transform: scale(0.99) translateX(0px) translateY(0px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateX(0) translateY(0);
-  }
-}
-
-/* Segurança: fade-in com bounce muito suave (origem em baixo). */
+/* Balões (kit e segurança): entram a "assentar" de um tamanho ligeiramente
+   maior até 1, ancorados ao canto superior direito. Nunca encolhem abaixo de 1,
+   por isso os cortes da imagem nunca ficam à vista. */
+.thought-bubble-kit-a,
 .thought-fade-in-a {
-  animation: segurancaBounceA 1.0s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  transform-origin: right top;
+  animation: balaoAssenta 1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes segurancaBounceA {
-  0% {
-    opacity: 0;
-    transform: scale(0.92) translateY(6px);
-  }
-  40% {
-    opacity: 0.6;
-    transform: scale(0.97) translateY(2px);
-  }
-  65% {
-    opacity: 0.9;
-    transform: scale(1.02) translateY(-2px);
-  }
-  85% {
-    opacity: 1;
-    transform: scale(0.99) translateY(0px);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
+@keyframes balaoAssenta {
+  0%   { opacity: 0;   transform: scale(1.12); }
+  45%  { opacity: 0.9; transform: scale(1.03); }
+  100% { opacity: 1;   transform: scale(1); }
 }
 
 
@@ -7615,10 +7595,10 @@ var BIRDS_NIVEIS = {
    Os volumes de cada nível estão em ajustarVolumeFogo ([5.2]).
    A passagem 27 não está aqui: tem tratamento próprio (aplicarFogoAApagar). */
 var FOGO_PROXIMIDADE = {
-  'muito_longe': ['15', '31', '39','Resultado Casa', 'Resultado Kit', 'Resultado Segurança'],
+  'muito_longe': ['15', '31', '40','Resultado Casa', 'Resultado Kit', 'Resultado Segurança'],
   'longe':       ['4', '8', '9', '10', '11', '14', '19', '22', '26', '38'],
   'perto':       ['7', '12', '13', '13-Laurinda', '23', '37','36'],
-  'muito_perto': ['16', '24', '25', '32', '33'],
+  'muito_perto': ['16', '24', '25', '32', '33','39'],
   'aqui':        ['28', '34']
 };
 
@@ -9225,7 +9205,7 @@ function iniciarTextoAnimado() {
         'opacity': '1'
       });
 
-      revelarCaderno(); 
+      revelarCaderno(true);
       iniciarAutoFim();
 
       timerTextReady = true;
@@ -9258,6 +9238,9 @@ function iniciarTextoAnimado() {
 
     var $el = $($children[elementIndex]);
     elementIndex++;
+
+    // Última frase a aparecer: o caderno entra em sincronia com ela
+    if (elementIndex === $children.length) revelarCaderno(true);
 
     if ($el.hasClass('animar')) {
       // Envolve cada palavra num <span class="word"> (sem tocar nas tags HTML)
@@ -10786,7 +10769,7 @@ function ajustarCasaArdida() {
   var box = document.querySelector('.text-box');
   if (!box) return;
   var h = box.getBoundingClientRect().height + 'px';
-  document.querySelectorAll('.image-bg.casa-ardida, .pan-final, .resultado-casa .image-bg, .resultado-seguranca .image-bg, .resultado-kit .image-overlay').forEach(function (el) {
+  document.querySelectorAll('.image-bg.casa-ardida, .pan-final, .resultado-casa .image-bg, .resultado-seguranca .image-bg, .resultado-kit .image-overlay, .image-overlay.kit1, .image-overlay.seguranca').forEach(function (el) {
     el.style.setProperty('--ca-textbox-px', h);
   });
 }
@@ -11741,7 +11724,7 @@ Sem reparar, começo a tossir. Realmente o cheiro a queimado parece mais forte, 
     &lt;div class=&quot;image-fumo casafumo5 fumo-entra-5 fullheight&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;image-bg casa-semjanela fullheight&quot;&gt;&lt;/div&gt;
 	&lt;div class=&quot;image-overlay pose-112before overlay-top fullheight&quot;&gt;&lt;/div&gt;
-    &lt;div class=&quot;image-overlay kit1 thought-bubble-kit-a overlay-top fullheight&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;image-overlay seguranca thought-fade-in-a overlay-top fullheight&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;fumo-casa nv2&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
 
     &lt;div class=&quot;notebook-overlay&quot;&gt;
@@ -11817,7 +11800,11 @@ Sem reparar, começo a tossir. Realmente o cheiro a queimado parece mais forte, 
     &lt;div class=&quot;ui-btn&quot;&gt;[[⟲]] &lt;&lt;back &quot;←&quot;&gt;&gt;&lt;/div&gt;
 
     &lt;div id=&quot;decisao-seguranca&quot;&gt;
-        &lt;p class=&quot;animar&quot;&gt;Mais tarde, quando o fogo finalmente recua, alguém traz notícias da aldeia. A minha casa aguentou. O terreno limpo e as janelas fechadas fizeram a diferença. Está tudo lá, à espera que eu volte quando for seguro.&lt;/p&gt;
+        &lt;&lt;if $naoEvacuar&gt;&gt;
+            &lt;p class=&quot;animar&quot;&gt;Quando o fogo finalmente recua, saio com cuidado e olho em redor. A casa aguentou. O terreno limpo e as janelas fechadas fizeram a diferença. Fiquei em segurança e, desta vez, correu bem.&lt;/p&gt;
+        &lt;&lt;else&gt;&gt;
+            &lt;p class=&quot;animar&quot;&gt;Mais tarde, quando o fogo finalmente recua, alguém traz notícias da aldeia. A minha casa aguentou. O terreno limpo e as janelas fechadas fizeram a diferença. Está tudo lá, à espera que eu volte quando for seguro.&lt;/p&gt;
+        &lt;&lt;/if&gt;&gt;
         &lt;div class=&quot;choices&quot;&gt;
             [[Resultados-&gt;Resultados]]
         &lt;/div&gt;
@@ -12219,14 +12206,14 @@ E ainda bem. Sem o kit de sobrevivência e o cão que ficou para trás, estes mo
 /* ---------- Classificação das escolhas ---------- */
 &lt;&lt;if $kit&gt;&gt;
   &lt;&lt;run _boas.push({t:&quot;Kit de evacuação&quot;, d:&quot;Levaste o kit contigo.&quot;})&gt;&gt;
-  &lt;&lt;run _conq.push(&quot;kit-perfeito&quot;)&gt;&gt;
+  &lt;&lt;if $kitPerfeito&gt;&gt;&lt;&lt;run _conq.push(&quot;kit-perfeito&quot;)&gt;&gt;&lt;&lt;/if&gt;&gt;
 &lt;&lt;else&gt;&gt;
   &lt;&lt;run _perigo.push({t:&quot;Sem kit&quot;, d:&quot;Não levaste o kit de evacuação.&quot;})&gt;&gt;
 &lt;&lt;/if&gt;&gt;
 
 &lt;&lt;if $fez112&gt;&gt;
   &lt;&lt;run _boas.push({t:&quot;Ligar ao 112&quot;, d:&quot;Avisaste as autoridades.&quot;})&gt;&gt;
-  &lt;&lt;run _conq.push(&quot;conversador&quot;)&gt;&gt;
+  &lt;&lt;if $perfeito112&gt;&gt;&lt;&lt;run _conq.push(&quot;conversador&quot;)&gt;&gt;&lt;&lt;/if&gt;&gt;
 &lt;&lt;elseif $avisouVizinhos or $tocouSinoGeral&gt;&gt;
   &lt;&lt;run _depende.push({t:&quot;112&quot;, d:&quot;Escolheste avisar os vizinhos. Também é importante ligar ao 112 e informar sobre a localização do fogo.&quot;})&gt;&gt;
 &lt;&lt;else&gt;&gt;
@@ -12245,7 +12232,7 @@ E ainda bem. Sem o kit de sobrevivência e o cão que ficou para trás, estes mo
 
 &lt;&lt;if $casaPreparada&gt;&gt;
   &lt;&lt;run _boas.push({t:&quot;Casa segura&quot;, d:&quot;Preparaste a casa antes de sair.&quot;})&gt;&gt;
-  &lt;&lt;run _conq.push(&quot;casa-segura&quot;)&gt;&gt;
+  &lt;&lt;if $casaPerfeita&gt;&gt;&lt;&lt;run _conq.push(&quot;casa-segura&quot;)&gt;&gt;&lt;&lt;/if&gt;&gt;
 &lt;&lt;else&gt;&gt;
   &lt;&lt;run _perigo.push({t:&quot;Casa em risco&quot;, d:&quot;Não fizeste a preparação adequada.&quot;})&gt;&gt;
 &lt;&lt;/if&gt;&gt;
@@ -12537,7 +12524,7 @@ E ainda bem. Sem o kit de sobrevivência e o cão que ficou para trás, estes mo
         &lt;p class=&quot;animar&quot;&gt;&lt;b&gt;O que devo levar no kit?&lt;/b&gt;&lt;/p&gt;
     &lt;/div&gt;
 &lt;/div&gt;
-&lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="32" tags="" position="1600,800" size="100,100">&lt;&lt;nobr&gt;&gt;    
+&lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="37" name="32" tags="" position="1600,850" size="100,100">&lt;&lt;nobr&gt;&gt;    
     &lt;div class=&quot;scene&quot;&gt;
     &lt;&lt;run mostrarToast(&#39;perigoso&#39;, &#39;Ultima chance. 	Foste obrigado a sair de casa de imediato, deixando o kit de segurança e o Bobi para trás.&#39;)&gt;&gt;
     &lt;div class=&quot;image-bg casa-fire&quot;&gt;&lt;/div&gt;
@@ -12567,7 +12554,7 @@ Um aperto no peito lembra-me de tudo o que perdi. Sem os meus pertences, que nã
         &lt;/div&gt;
     &lt;/div&gt;
 &lt;/div&gt;
-&lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="39" name="34" tags="" position="1250,1300" size="100,100">&lt;&lt;nobr&gt;&gt;
+&lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="39" name="34" tags="" position="1250,1275" size="100,100">&lt;&lt;nobr&gt;&gt;
 &lt;div class=&quot;scene&quot;&gt;
     &lt;div class=&quot;image-bg casa fullheight&quot;&gt;&lt;/div&gt;
 
@@ -12869,70 +12856,42 @@ A multidão na praça espanta o Bobi, que corre desenfreado tentando confortar o
 &lt;/div&gt;
 &lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="47" name="39" tags="" position="700,350" size="100,100">&lt;&lt;nobr&gt;&gt;
 &lt;&lt;silently&gt;&gt;
-    &lt;&lt;set $s1 to false&gt;&gt;&lt;&lt;set $s2 to false&gt;&gt;&lt;&lt;set $s3 to false&gt;&gt;&lt;&lt;set $s4 to false&gt;&gt;
-    &lt;&lt;set $e1 to false&gt;&gt;&lt;&lt;set $e2 to false&gt;&gt;&lt;&lt;set $e3 to false&gt;&gt;&lt;&lt;set $e4 to false&gt;&gt;
+    &lt;&lt;set _ambos to ($kit is true) and ($casaPreparada is true)&gt;&gt;
+    &lt;&lt;set _nenhum to ($kit isnot true) and ($casaPreparada isnot true)&gt;&gt;
 &lt;&lt;/silently&gt;&gt;
-&lt;&lt;run mostrarToast(&#39;perigoso&#39;, &#39;Materialista\nFicar em casa em caso de incêndio é extremamente perigoso. Só se o fogo já estiver tão próximo que a fuga é impossível.&#39;)&gt;&gt;
 
 &lt;div class=&quot;scene&quot;&gt;
     &lt;div class=&quot;image-bg casa fullheight&quot;&gt;&lt;/div&gt;
+
     &lt;div class=&quot;image-fumo casafumo1 fumo-leve fullheight&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;image-fumo casafumo2 fumo-medio fullheight&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;image-fumo casafumo3 fumo-entra-3 fullheight&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;image-fumo casafumo4 fumo-entra-4 fullheight&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;image-fumo casafumo5 fumo-entra-5 fullheight&quot;&gt;&lt;/div&gt;
-    &lt;div class=&quot;image-fumo casafumo6 fumo-entra-6 fullheight&quot;&gt;&lt;/div&gt;
-    &lt;div class=&quot;image-bg casa-semjanela fullheight&quot;&gt;&lt;/div&gt;
-    &lt;div class=&quot;image-overlay pose-reparar overlay-top fullheight&quot;&gt;&lt;/div&gt;
-    &lt;div class=&quot;image-overlay pose-112before overlay-top fullheight&quot;&gt;&lt;/div&gt;
-    &lt;div class=&quot;image-overlay kit1 thought-bubble-kit-a overlay-top fullheight&quot;&gt;&lt;/div&gt;
-    &lt;div class=&quot;fumo-casa nv5&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
 
-    &lt;div class=&quot;notebook-overlay&quot;&gt;
-        &lt;div class=&quot;notebook&quot; role=&quot;group&quot; aria-labelledby=&quot;nb-titulo-seguranca&quot;&gt;
-            &lt;h2 class=&quot;notebook-title&quot; id=&quot;nb-titulo-seguranca&quot;&gt;Segurança em Casa&lt;/h2&gt;
-            &lt;div class=&quot;notebook-list&quot;&gt;
-                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$s1&quot; false true&gt;&gt; Ficar longe das paredes.&lt;/label&gt;
-                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$e1&quot; false true&gt;&gt; Refugiar-me numa divisão com janelas viradas para o lado do incêndio.&lt;/label&gt;
-                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$s2&quot; false true&gt;&gt; Procurar abrigo nas divisões do extremo oposto da habitação em relação ao lado por onde o incêndio se está a aproximar.&lt;/label&gt;
-                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$e2&quot; false true&gt;&gt; Sair para o telhado para vigiar a aproximação das chamas.&lt;/label&gt;
-                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$s3&quot; false true&gt;&gt; Esperar que o fogo passe e, posteriormente, verificar a existência de focos de incêndio na envolvente da habitação e no seu telhado.&lt;/label&gt;
-                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$e3&quot; false true&gt;&gt; Ir para a cave, no ponto mais baixo da casa.&lt;/label&gt;
-                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$s4&quot; false true&gt;&gt; Usar máscara ou proteger as vias respiratórias do fumo.&lt;/label&gt;
-                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$e4&quot; false true&gt;&gt; Permanecer junto às janelas a observar o fogo.&lt;/label&gt;
-            &lt;/div&gt;
-            &lt;div class=&quot;choices notebook-actions&quot;&gt;
-                &lt;&lt;button &quot;Confirmar&quot; &quot;Resultado Segurança&quot;&gt;&gt;
-                    &lt;&lt;set $fezSeguranca to true&gt;&gt;
-                    &lt;&lt;set $casaSeguraFinal to false&gt;&gt;
-                    &lt;&lt;set $segurancaPerfeita to false&gt;&gt;
-                    &lt;&lt;set $respostasCorretas to 0&gt;&gt;
-                    &lt;&lt;set $respostasErradas to 0&gt;&gt;
-                    &lt;&lt;if $s1&gt;&gt;&lt;&lt;set $respostasCorretas to $respostasCorretas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
-                    &lt;&lt;if $s2&gt;&gt;&lt;&lt;set $respostasCorretas to $respostasCorretas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
-                    &lt;&lt;if $s3&gt;&gt;&lt;&lt;set $respostasCorretas to $respostasCorretas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
-                    &lt;&lt;if $s4&gt;&gt;&lt;&lt;set $respostasCorretas to $respostasCorretas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
-                    &lt;&lt;if $e1&gt;&gt;&lt;&lt;set $respostasErradas to $respostasErradas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
-                    &lt;&lt;if $e2&gt;&gt;&lt;&lt;set $respostasErradas to $respostasErradas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
-                    &lt;&lt;if $e3&gt;&gt;&lt;&lt;set $respostasErradas to $respostasErradas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
-                    &lt;&lt;if $e4&gt;&gt;&lt;&lt;set $respostasErradas to $respostasErradas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
-                    &lt;&lt;if $respostasCorretas eq 4 and $respostasErradas eq 0&gt;&gt;
-                        &lt;&lt;set $casaSeguraFinal to true&gt;&gt;
-                        &lt;&lt;set $segurancaPerfeita to true&gt;&gt;
-                    &lt;&lt;elseif $respostasCorretas gte 3 and $respostasErradas eq 0&gt;&gt;
-                        &lt;&lt;set $casaSeguraFinal to true&gt;&gt;
-                    &lt;&lt;elseif $respostasCorretas eq 4 and $respostasErradas eq 1&gt;&gt;
-                        &lt;&lt;set $casaSeguraFinal to true&gt;&gt;
-                    &lt;&lt;/if&gt;&gt;
-                &lt;&lt;/button&gt;&gt;
-            &lt;/div&gt;
-        &lt;/div&gt;
-    &lt;/div&gt;
+    &lt;div class=&quot;image-bg casa-semjanela fullheight&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;image-overlay pose-panico2 panico-tremer overlay-top fullheight&quot;&gt;&lt;/div&gt;
+
+    &lt;div class=&quot;fumo-casa nv4b&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
 
     &lt;div class=&quot;text-box fira-sans-regular&quot;&gt;
         &lt;div class=&quot;ui-btn&quot;&gt;[[⟲]] &lt;&lt;back &quot;←&quot;&gt;&gt;&lt;/div&gt;
-        &lt;p class=&quot;animar nb-dica&quot;&gt;Após preparar tudo, vejo a paisagem pela janela. O fogo está tão perto... se quisesse evacuar teria de ser agora, se esperar mais ainda me arriscava a ser apanhada pelo fogo pelo caminho. Mas olhando para tudo o que tenho em casa, todas as minhas memórias e pertences, toda a minha vida entre estas 4 paredes. Não conseguiria abandonar. Posso ter a casa mais segura, mas a luta pela segurança ainda não acabou. Marco no caderno o que devo fazer.&lt;/p&gt;
-        &lt;p class=&quot;animar&quot;&gt;&lt;b&gt;O que devo fazer para me manter em segurança?&lt;/b&gt;&lt;/p&gt;
+        &lt;p class=&quot;animar&quot;&gt;O fogo está mesmo à porta. O fumo já entra por todo o lado e o coração bate-me cada vez mais depressa.&lt;/p&gt;
+        &lt;p class=&quot;animar&quot;&gt;Esta é a última oportunidade para sair. Depois disto, já não haverá volta a dar.&lt;/p&gt;
+        &lt;p class=&quot;animar&quot;&gt;&lt;b&gt;Fico ou evacuo?&lt;/b&gt;&lt;/p&gt;
+
+        &lt;div class=&quot;choices&quot;&gt;
+          &lt;&lt;if _nenhum&gt;&gt;
+              [[Ficar em casa-&gt;34]]
+              &lt;&lt;link &quot;Evacuar agora&quot; &quot;32&quot;&gt;&gt;&lt;&lt;set $naoEvacuar to false&gt;&gt;&lt;&lt;/link&gt;&gt;
+          &lt;&lt;elseif _ambos&gt;&gt;
+              [[Ficar em casa-&gt;40]]
+              &lt;&lt;link &quot;Evacuar agora&quot; &quot;13&quot;&gt;&gt;&lt;&lt;set $naoEvacuar to false&gt;&gt;&lt;&lt;/link&gt;&gt;
+          &lt;&lt;else&gt;&gt;
+              [[Ficar em casa-&gt;40]]
+              &lt;&lt;link &quot;Evacuar agora&quot; &quot;19&quot;&gt;&gt;&lt;&lt;set $naoEvacuar to false&gt;&gt;&lt;&lt;/link&gt;&gt;
+          &lt;&lt;/if&gt;&gt;
+      &lt;/div&gt;
     &lt;/div&gt;
 &lt;/div&gt;
 &lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="48" name="Resultado Segurança" tags="" position="700,200" size="100,100">&lt;&lt;nobr&gt;&gt;
@@ -13084,6 +13043,74 @@ A multidão na praça espanta o Bobi, que corre desenfreado tentando confortar o
         &lt;/div&gt;
     &lt;/div&gt;
 &lt;/div&gt;
+&lt;/div&gt;
+&lt;&lt;/nobr&gt;&gt;</tw-passagedata><tw-passagedata pid="51" name="40" tags="" position="525,200" size="100,100">&lt;&lt;nobr&gt;&gt;
+&lt;&lt;silently&gt;&gt;
+    &lt;&lt;set $s1 to false&gt;&gt;&lt;&lt;set $s2 to false&gt;&gt;&lt;&lt;set $s3 to false&gt;&gt;&lt;&lt;set $s4 to false&gt;&gt;
+    &lt;&lt;set $e1 to false&gt;&gt;&lt;&lt;set $e2 to false&gt;&gt;&lt;&lt;set $e3 to false&gt;&gt;&lt;&lt;set $e4 to false&gt;&gt;
+&lt;&lt;/silently&gt;&gt;
+&lt;&lt;run mostrarToast(&#39;perigoso&#39;, &#39;Materialista\nFicar em casa em caso de incêndio é extremamente perigoso. Só se o fogo já estiver tão próximo que a fuga é impossível.&#39;)&gt;&gt;
+
+&lt;div class=&quot;scene&quot;&gt;
+    &lt;div class=&quot;image-bg casa fullheight&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;image-fumo casafumo1 fumo-leve fullheight&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;image-fumo casafumo2 fumo-medio fullheight&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;image-fumo casafumo3 fumo-entra-3 fullheight&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;image-fumo casafumo4 fumo-entra-4 fullheight&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;image-fumo casafumo5 fumo-entra-5 fullheight&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;image-fumo casafumo6 fumo-entra-6 fullheight&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;image-bg casa-semjanela fullheight&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;image-overlay pose-reparar overlay-top fullheight&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;image-overlay pose-112before overlay-top fullheight&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;image-overlay seguranca thought-fade-in-a overlay-top fullheight&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;fumo-casa nv5&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
+
+    &lt;div class=&quot;notebook-overlay&quot;&gt;
+        &lt;div class=&quot;notebook&quot; role=&quot;group&quot; aria-labelledby=&quot;nb-titulo-seguranca&quot;&gt;
+            &lt;h2 class=&quot;notebook-title&quot; id=&quot;nb-titulo-seguranca&quot;&gt;Segurança em Casa&lt;/h2&gt;
+            &lt;div class=&quot;notebook-list&quot;&gt;
+                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$s1&quot; false true&gt;&gt; Ficar longe das paredes.&lt;/label&gt;
+                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$e1&quot; false true&gt;&gt; Refugiar-me numa divisão com janelas viradas para o lado do incêndio.&lt;/label&gt;
+                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$s2&quot; false true&gt;&gt; Procurar abrigo nas divisões do extremo oposto da habitação em relação ao lado por onde o incêndio se está a aproximar.&lt;/label&gt;
+                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$e2&quot; false true&gt;&gt; Sair para o telhado para vigiar a aproximação das chamas.&lt;/label&gt;
+                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$s3&quot; false true&gt;&gt; Esperar que o fogo passe e, posteriormente, verificar a existência de focos de incêndio na envolvente da habitação e no seu telhado.&lt;/label&gt;
+                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$e3&quot; false true&gt;&gt; Ir para a cave, no ponto mais baixo da casa.&lt;/label&gt;
+                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$s4&quot; false true&gt;&gt; Usar máscara ou proteger as vias respiratórias do fumo.&lt;/label&gt;
+                &lt;label class=&quot;nb-row&quot;&gt;&lt;&lt;checkbox &quot;$e4&quot; false true&gt;&gt; Permanecer junto às janelas a observar o fogo.&lt;/label&gt;
+            &lt;/div&gt;
+            &lt;div class=&quot;choices notebook-actions&quot;&gt;
+                &lt;&lt;button &quot;Confirmar&quot; &quot;Resultado Segurança&quot;&gt;&gt;
+                    &lt;&lt;set $fezSeguranca to true&gt;&gt;
+                    &lt;&lt;set $casaSeguraFinal to false&gt;&gt;
+                    &lt;&lt;set $segurancaPerfeita to false&gt;&gt;
+                    &lt;&lt;set $respostasCorretas to 0&gt;&gt;
+                    &lt;&lt;set $respostasErradas to 0&gt;&gt;
+                    &lt;&lt;if $s1&gt;&gt;&lt;&lt;set $respostasCorretas to $respostasCorretas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
+                    &lt;&lt;if $s2&gt;&gt;&lt;&lt;set $respostasCorretas to $respostasCorretas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
+                    &lt;&lt;if $s3&gt;&gt;&lt;&lt;set $respostasCorretas to $respostasCorretas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
+                    &lt;&lt;if $s4&gt;&gt;&lt;&lt;set $respostasCorretas to $respostasCorretas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
+                    &lt;&lt;if $e1&gt;&gt;&lt;&lt;set $respostasErradas to $respostasErradas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
+                    &lt;&lt;if $e2&gt;&gt;&lt;&lt;set $respostasErradas to $respostasErradas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
+                    &lt;&lt;if $e3&gt;&gt;&lt;&lt;set $respostasErradas to $respostasErradas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
+                    &lt;&lt;if $e4&gt;&gt;&lt;&lt;set $respostasErradas to $respostasErradas + 1&gt;&gt;&lt;&lt;/if&gt;&gt;
+                    &lt;&lt;if $respostasCorretas eq 4 and $respostasErradas eq 0&gt;&gt;
+                        &lt;&lt;set $casaSeguraFinal to true&gt;&gt;
+                        &lt;&lt;set $segurancaPerfeita to true&gt;&gt;
+                    &lt;&lt;elseif $respostasCorretas gte 3 and $respostasErradas eq 0&gt;&gt;
+                        &lt;&lt;set $casaSeguraFinal to true&gt;&gt;
+                    &lt;&lt;elseif $respostasCorretas eq 4 and $respostasErradas eq 1&gt;&gt;
+                        &lt;&lt;set $casaSeguraFinal to true&gt;&gt;
+                    &lt;&lt;/if&gt;&gt;
+                &lt;&lt;/button&gt;&gt;
+            &lt;/div&gt;
+        &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;text-box fira-sans-regular&quot;&gt;
+        &lt;div class=&quot;ui-btn&quot;&gt;[[⟲]] &lt;&lt;back &quot;←&quot;&gt;&gt;&lt;/div&gt;
+        &lt;p class=&quot;animar nb-dica&quot;&gt;Decidi ficar. Olho pela janela e vejo o fogo cada vez mais perto, mas não consigo abandonar tudo o que construí entre estas 4 paredes. Posso ter a casa mais segura, mas a luta pela segurança ainda não acabou. Marco no caderno o que devo fazer.&lt;/p&gt;
+        &lt;p class=&quot;animar&quot;&gt;&lt;b&gt;O que devo fazer para me manter em segurança?&lt;/b&gt;&lt;/p&gt;
+    &lt;/div&gt;
 &lt;/div&gt;
 &lt;&lt;/nobr&gt;&gt;</tw-passagedata></tw-storydata>
 	<script id="script-sugarcube" type="text/javascript">
